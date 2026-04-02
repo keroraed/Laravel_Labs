@@ -2,74 +2,78 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\StorePostRequest;
+use App\Http\Requests\UpdatePostRequest;
+use App\Models\Post;
+use App\Models\User;
 
 class PostController extends Controller
 {
-    private static array $posts = [
-        [
-            'id' => 1,
-            'title' => 'Getting Started with Laravel',
-            'content' => 'Laravel makes building web applications clean and simple.',
-        ],
-        [
-            'id' => 2,
-            'title' => 'Why Routing Matters',
-            'content' => 'Routes define how users move through your application pages.',
-        ],
-        [
-            'id' => 3,
-            'title' => 'Blade Basics',
-            'content' => 'Blade lets you write readable templates with minimal PHP code.',
-        ],
-    ];
-
     public function index()
     {
-        return view('posts.index', ['posts' => self::$posts]);
+        $posts = Post::withTrashed()
+            ->with('creator')
+            ->latest()
+            ->paginate(10);
+
+        return view('posts.index', compact('posts'));
     }
 
     public function create()
     {
-        return view('posts.create');
+        $users = User::query()->orderBy('name')->get();
+
+        return view('posts.create', compact('users'));
     }
 
-    public function store(Request $request)
+    public function store(StorePostRequest $request)
     {
+        Post::create($request->validated());
+
         return redirect()
             ->route('posts.index')
-            ->with('success', 'Post created successfully (demo only).');
+            ->with('success', 'Post created successfully.');
     }
 
-    public function show(string $id)
+    public function show(Post $post)
     {
-        $post = collect(self::$posts)->firstWhere('id', (int) $id);
+        $post->load('creator');
 
-        abort_unless($post, 404);
-
-        return view('posts.show', ['post' => $post]);
+        return view('posts.show', compact('post'));
     }
 
-    public function edit(string $id)
+    public function edit(Post $post)
     {
-        $post = collect(self::$posts)->firstWhere('id', (int) $id);
+        $users = User::query()->orderBy('name')->get();
 
-        abort_unless($post, 404);
-
-        return view('posts.edit', ['post' => $post]);
+        return view('posts.edit', compact('post', 'users'));
     }
 
-    public function update(Request $request, string $id)
+    public function update(UpdatePostRequest $request, Post $post)
     {
+        $post->update($request->validated());
+
         return redirect()
             ->route('posts.index')
-            ->with('success', 'Post updated successfully (demo only).');
+            ->with('success', 'Post updated successfully.');
     }
 
-    public function destroy(string $id)
+    public function destroy(Post $post)
     {
+        $post->delete();
+
         return redirect()
             ->route('posts.index')
-            ->with('success', 'Post deleted successfully (demo only).');
+            ->with('success', 'Post deleted successfully.');
+    }
+
+    public function restore(int $id)
+    {
+        $post = Post::onlyTrashed()->findOrFail($id);
+        $post->restore();
+
+        return redirect()
+            ->route('posts.index')
+            ->with('success', 'Post restored successfully.');
     }
 }
