@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class Post extends Model
 {
@@ -17,7 +18,17 @@ class Post extends Model
         'user_id',
         'title',
         'description',
+        'image',
     ];
+
+    protected static function booted(): void
+    {
+        static::deleting(function (Post $post): void {
+            if ($post->image) {
+                Storage::disk('public')->delete($post->image);
+            }
+        });
+    }
 
     public function creator(): BelongsTo
     {

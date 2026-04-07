@@ -6,6 +6,7 @@ use App\Http\Requests\StorePostRequest;
 use App\Http\Requests\UpdatePostRequest;
 use App\Models\Post;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 
 class PostController extends Controller
 {
@@ -28,7 +29,10 @@ class PostController extends Controller
 
     public function store(StorePostRequest $request)
     {
-        Post::create($request->validated());
+        $data = $request->validated();
+        $data['image'] = $request->file('image')->store('posts', 'public');
+
+        Post::create($data);
 
         return redirect()
             ->route('posts.index')
@@ -51,7 +55,17 @@ class PostController extends Controller
 
     public function update(UpdatePostRequest $request, Post $post)
     {
-        $post->update($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('image')) {
+            if ($post->image) {
+                Storage::disk('public')->delete($post->image);
+            }
+
+            $data['image'] = $request->file('image')->store('posts', 'public');
+        }
+
+        $post->update($data);
 
         return redirect()
             ->route('posts.index')

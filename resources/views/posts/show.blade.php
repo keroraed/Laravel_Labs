@@ -11,6 +11,10 @@
         <article class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <h1 class="mb-3 text-3xl font-bold">{{ $post->title }}</h1>
 
+            @if ($post->image)
+                <img src="{{ asset('storage/' . $post->image) }}" alt="{{ $post->title }}" class="mb-4 h-64 w-full rounded-lg object-cover">
+            @endif
+
             <p class="mb-1 text-sm text-slate-500">Post ID: {{ $post->id }}</p>
             <p class="mb-1 text-sm text-slate-500">Creator: {{ $post->creator?->name ?? 'Unknown user' }}</p>
             <p class="mb-4 text-sm text-slate-500">Created: {{ $post->created_at->format('M d, Y h:i A') }}</p>

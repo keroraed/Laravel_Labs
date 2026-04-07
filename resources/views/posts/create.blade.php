@@ -22,7 +22,7 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('posts.store') }}" class="space-y-5">
+            <form method="POST" action="{{ route('posts.store') }}" enctype="multipart/form-data" class="space-y-5">
                 @csrf
 
                 <div>
@@ -43,6 +43,12 @@
                             <option value="{{ $user->id }}" @selected(old('user_id') == $user->id)>{{ $user->name }} ({{ $user->email }})</option>
                         @endforeach
                     </select>
+                </div>
+
+                <div>
+                    <label for="image" class="mb-1 block text-sm font-medium">Post Image</label>
+                    <input type="file" id="image" name="image" accept=".jpg,.jpeg,.png,.webp,image/*" class="w-full rounded-md border border-slate-300 px-3 py-2 file:mr-3 file:rounded file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm hover:file:bg-slate-200 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
+                    <p class="mt-1 text-xs text-slate-500">Accepted formats: JPG, JPEG, PNG, WEBP. Max size: 2MB.</p>
                 </div>
 
                 <div class="flex items-center gap-3">

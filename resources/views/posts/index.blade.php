@@ -33,6 +33,10 @@
         <div class="space-y-4">
             @foreach ($posts as $post)
                 <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                    @if ($post->image)
+                        <img src="{{ asset('storage/' . $post->image) }}" alt="{{ $post->title }}" class="mb-3 h-48 w-full rounded-lg object-cover">
+                    @endif
+
                     <h2 class="mb-2 text-xl font-semibold">{{ $post->title }}</h2>
                     <p class="mb-2 text-slate-600">{{ $post->description }}</p>
                     <p class="mb-1 text-sm text-slate-500">Creator: {{ $post->creator?->name ?? 'Unknown user' }}</p>
